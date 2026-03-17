@@ -1,0 +1,17 @@
+packages:
+  "@xyflow/react": "Architecture diagram rendering"
+  "react-markdown": "Rendering markdown in chat"
+  "remark-gfm": "Markdown tables and GitHub flavored markdown"
+  "framer-motion": "UI animations and panel transitions"
+  "zustand": "Global state management for the IDE 3-panel layout"
+  "date-fns": "Date formatting for sessions list"
+
+images:
+  - path: "artifacts/devmentor/public/images/devmentor-logo.png"
+    description: "A minimal, modern geometric logo for an AI developer tool, featuring abstract glowing code brackets in cyan and blue on a very dark, almost black background. Vector style, sleek."
+    aspect_ratio: "1:1"
+
+notes:
+  - "App defaults to a VS Code-inspired dark theme forcefully."
+  - "Uses @workspace/api-client-react for all data fetching and mutations."
+  - "Architecture visualization calculates basic grid layouts for nodes since the API doesn't return X/Y coordinates."

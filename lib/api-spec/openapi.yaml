@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DevMentor AI API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: mentor
+    description: AI mentor operations
+  - name: sessions
+    description: Session management
 paths:
   /healthz:
     get:
@@ -24,6 +27,199 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /mentor/chat:
+    post:
+      operationId: mentorChat
+      tags: [mentor]
+      summary: Chat with AI mentor
+      description: Send a message to the AI mentor and get a response from the appropriate agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MentorChatRequest"
+      responses:
+        "200":
+          description: Mentor response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MentorChatResponse"
+
+  /mentor/analyze-code:
+    post:
+      operationId: analyzeCode
+      tags: [mentor]
+      summary: Analyze code snippet
+      description: Analyze code and provide detailed explanation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeCodeRequest"
+      responses:
+        "200":
+          description: Code analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MentorChatResponse"
+
+  /mentor/debug:
+    post:
+      operationId: debugError
+      tags: [mentor]
+      summary: Debug an error
+      description: Analyze an error message and provide debugging guidance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DebugRequest"
+      responses:
+        "200":
+          description: Debug guidance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MentorChatResponse"
+
+  /mentor/simulate-error:
+    post:
+      operationId: simulateError
+      tags: [mentor]
+      summary: Simulate a dev error scenario
+      description: Simulate a common developer error and explain how to fix it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateErrorRequest"
+      responses:
+        "200":
+          description: Error simulation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulateErrorResponse"
+
+  /mentor/architecture:
+    post:
+      operationId: generateArchitecture
+      tags: [mentor]
+      summary: Generate architecture diagram
+      description: Generate system architecture diagram data from a project description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArchitectureRequest"
+      responses:
+        "200":
+          description: Architecture diagram data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArchitectureResponse"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List all sessions
+      description: Get all saved chat sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionListResponse"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a new session
+      description: Create a new chat session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a session
+      description: Get a specific session with its messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionWithMessages"
+    delete:
+      operationId: deleteSession
+      tags: [sessions]
+      summary: Delete a session
+      description: Delete a specific session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Session deleted
+
+  /sessions/{id}/messages:
+    post:
+      operationId: addMessage
+      tags: [sessions]
+      summary: Add a message to a session
+      description: Save a message to a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddMessageRequest"
+      responses:
+        "201":
+          description: Message added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +230,291 @@ components:
       required:
         - status
 
+    AgentType:
+      type: string
+      enum:
+        - code_explainer
+        - debugger
+        - api_mentor
+        - project_builder
+        - repo_explainer
+        - system_design
+        - error_simulator
+        - auto
+
+    MentorChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        sessionId:
+          type: string
+        agentType:
+          $ref: "#/components/schemas/AgentType"
+        context:
+          type: string
+          description: Optional additional context (code, error, etc.)
+      required:
+        - message
+
+    MentorChatResponse:
+      type: object
+      properties:
+        response:
+          type: string
+        agentUsed:
+          $ref: "#/components/schemas/AgentType"
+        agentName:
+          type: string
+        sessionId:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+      required:
+        - response
+        - agentUsed
+        - agentName
+
+    AnalyzeCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+        language:
+          type: string
+        sessionId:
+          type: string
+      required:
+        - code
+
+    DebugRequest:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+        sessionId:
+          type: string
+      required:
+        - error
+
+    SimulateErrorRequest:
+      type: object
+      properties:
+        errorType:
+          type: string
+          enum:
+            - cors
+            - rate_limit
+            - auth
+            - env_variable
+            - network_timeout
+            - 404_not_found
+            - 500_server_error
+      required:
+        - errorType
+
+    SimulateErrorResponse:
+      type: object
+      properties:
+        errorType:
+          type: string
+        title:
+          type: string
+        simulatedError:
+          type: string
+        explanation:
+          type: string
+        solution:
+          type: string
+        bestPractices:
+          type: array
+          items:
+            type: string
+      required:
+        - errorType
+        - title
+        - simulatedError
+        - explanation
+        - solution
+        - bestPractices
+
+    ArchitectureRequest:
+      type: object
+      properties:
+        description:
+          type: string
+        projectType:
+          type: string
+      required:
+        - description
+
+    ArchitectureNode:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum:
+            - frontend
+            - backend
+            - database
+            - api
+            - service
+            - client
+            - cache
+        description:
+          type: string
+      required:
+        - id
+        - label
+        - type
+
+    ArchitectureEdge:
+      type: object
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+        label:
+          type: string
+      required:
+        - from
+        - to
+
+    ArchitectureResponse:
+      type: object
+      properties:
+        title:
+          type: string
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArchitectureNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArchitectureEdge"
+        summary:
+          type: string
+      required:
+        - title
+        - nodes
+        - edges
+        - summary
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messageCount:
+          type: integer
+      required:
+        - id
+        - title
+        - createdAt
+        - updatedAt
+        - messageCount
+
+    SessionWithMessages:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+      required:
+        - id
+        - title
+        - createdAt
+        - updatedAt
+        - messages
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        role:
+          type: string
+          enum:
+            - user
+            - assistant
+        content:
+          type: string
+        agentType:
+          $ref: "#/components/schemas/AgentType"
+        agentName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - sessionId
+        - role
+        - content
+        - createdAt
+
+    SessionListResponse:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Session"
+      required:
+        - sessions
+
+    CreateSessionRequest:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+
+    AddMessageRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+            - user
+            - assistant
+        content:
+          type: string
+        agentType:
+          $ref: "#/components/schemas/AgentType"
+        agentName:
+          type: string
+      required:
+        - role
+        - content

@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+DevMentor AI — An offline AI developer coaching app built as a hackathon project. VS Code-inspired 3-panel layout with a multi-agent AI system that teaches real-world software engineering.
 
 ## Stack
 
@@ -15,82 +15,68 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **Frontend**: React + Vite + Zustand + react-markdown + framer-motion
 
 ## Structure
 
 ```text
 artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
-├── lib/                    # Shared libraries
+├── artifacts/
+│   ├── api-server/         # Express API server
+│   │   └── src/
+│   │       ├── agents/     # AI agent logic (intentDetector, responses)
+│   │       └── routes/     # health, mentor, sessions routes
+│   └── devmentor/          # React frontend (VS Code-like IDE)
+├── lib/
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
 │   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+│       └── src/schema/
+│           └── sessions.ts # sessions + messages tables
 ```
 
-## TypeScript & Composite Projects
+## DevMentor AI Features
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+### Multi-Agent System
+7 AI agents with automatic intent detection:
+1. **Code Explainer** — Explains code logic, patterns, best practices
+2. **Debugging Agent** — Analyzes errors and stack traces
+3. **API Integration Mentor** — Step-by-step API integration guides
+4. **Project Builder** — Guides building projects from scratch
+5. **Repo Explainer** — Explains GitHub repo structure
+6. **System Design Mentor** — Architecture patterns and design
+7. **Error Simulator** — Simulates CORS, rate limits, auth errors
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+### API Endpoints
+- `POST /api/mentor/chat` — Multi-agent chat with auto-routing
+- `POST /api/mentor/analyze-code` — Code analysis
+- `POST /api/mentor/debug` — Debug error messages
+- `POST /api/mentor/simulate-error` — Error simulation (cors, rate_limit, auth, env_variable, network_timeout, 404_not_found, 500_server_error)
+- `POST /api/mentor/architecture` — Generate architecture diagram data
+- `GET/POST /api/sessions` — Session management
+- `GET/DELETE /api/sessions/:id` — Session operations
+- `POST /api/sessions/:id/messages` — Add messages to sessions
 
-## Root Scripts
-
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+### Database Schema
+- `sessions` — Chat sessions with title and timestamps
+- `messages` — Messages with role, content, agentType, agentName
 
 ## Packages
 
 ### `artifacts/api-server` (`@workspace/api-server`)
+- Entry: `src/index.ts`
+- Agents: `src/agents/intentDetector.ts`, `src/agents/responses.ts`
+- Routes: health, mentor, sessions
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
-
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+### `artifacts/devmentor` (`@workspace/devmentor`)
+- VS Code-inspired dark IDE frontend
+- 3-panel layout: file explorer, code editor, AI chat
+- Packages: zustand, react-markdown, framer-motion, @xyflow/react, date-fns
 
 ### `lib/db` (`@workspace/db`)
-
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
-
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
-
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
+- Schema: sessions + messages tables
+- Push: `pnpm --filter @workspace/db run push`
 
 ### `lib/api-spec` (`@workspace/api-spec`)
-
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
-
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-
-### `lib/api-zod` (`@workspace/api-zod`)
-
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+- Codegen: `pnpm --filter @workspace/api-spec run codegen`
