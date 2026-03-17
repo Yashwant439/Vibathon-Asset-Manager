@@ -1,0 +1,32 @@
+const Colors = {
+  dark: {
+    background: "#0D1117",
+    surface: "#161B22",
+    surfaceElevated: "#1C2128",
+    border: "#30363D",
+    borderLight: "#21262D",
+    text: "#E6EDF3",
+    textSecondary: "#8B949E",
+    textMuted: "#484F58",
+    accent: "#58A6FF",
+    accentGreen: "#3FB950",
+    accentYellow: "#D29922",
+    accentRed: "#F85149",
+    accentPurple: "#BC8CFF",
+    accentOrange: "#FFA657",
+    tabBarActive: "#58A6FF",
+    tabBarInactive: "#484F58",
+    tint: "#58A6FF",
+    tabIconDefault: "#484F58",
+    tabIconSelected: "#58A6FF",
+    codeBackground: "#0D1117",
+    codeLine: "#1F2937",
+    userBubble: "#1D4ED8",
+    aiBubble: "#1C2128",
+    inputBackground: "#0D1117",
+    inputBorder: "#30363D",
+    agentChip: "#21262D",
+  },
+};
+
+export default Colors;

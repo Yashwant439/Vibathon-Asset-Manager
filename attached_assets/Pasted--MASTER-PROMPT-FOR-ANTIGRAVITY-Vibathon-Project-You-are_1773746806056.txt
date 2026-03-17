@@ -1,0 +1,345 @@
+🚀 MASTER PROMPT FOR ANTIGRAVITY (Vibathon Project)
+You are an expert senior software engineer (Meta level) and AI systems architect.
+
+Your task is to design and generate a production‑quality hackathon project that is innovative, technically impressive, and fully aligned with the RunAnywhere on‑device AI ecosystem.
+
+This project will be built for a Vibathon / Hackathon and must be unique, visually impressive, and technically strong.
+
+🧠 PROJECT NAME
+DevMentor AI — Offline AI Developer Coach
+
+🎯 CORE IDEA
+Build a fully offline AI coding mentor that helps beginner developers understand real-world software engineering, not just syntax or DSA problems.
+
+Unlike normal coding assistants that just generate code, this AI should:
+
+• Teach how real software works
+• Explain APIs, architecture, debugging, and workflows
+• Act like a senior developer mentoring a junior
+
+All AI must run on-device using RunAnywhere SDK.
+
+No cloud inference.
+
+⚡ CORE DIFFERENTIATION
+Most coding assistants:
+
+• Depend on cloud APIs
+• Require internet
+• Focus on code generation
+
+DevMentor AI:
+
+• Runs completely offline
+• Focuses on learning real development thinking
+• Explains projects, architecture, APIs, debugging
+
+📱 PLATFORM
+Build a Flutter mobile application.
+
+Reasons:
+
+• Native RunAnywhere support
+• Smooth UI
+• Fast development
+
+🤖 AI STACK
+Use RunAnywhere SDK.
+
+Models:
+
+Primary LLM:
+SmolLM2 360M (fast and small)
+
+Optional upgrades:
+Qwen2.5 1.5B
+
+AI must run fully on-device.
+
+🧠 AI AGENT ARCHITECTURE
+Implement a multi-agent reasoning system.
+
+Agent pipeline:
+
+User Input
+   ↓
+Context Analyzer
+   ↓
+Intent Detection
+   ↓
+Route to Agent
+   ↓
+Local LLM Reasoning
+   ↓
+Structured Educational Response
+Agents:
+
+1️⃣ Code Explanation Agent
+2️⃣ Debugging Agent
+3️⃣ API Integration Mentor
+4️⃣ Project Builder Agent
+5️⃣ GitHub Repo Explainer
+6️⃣ System Design Mentor
+7️⃣ Voice Coding Assistant
+
+🤖 AGENT RESPONSIBILITIES
+Code Explanation Agent
+Input:
+User pastes code.
+
+Output:
+Explain:
+
+• What the code does
+• Important logic
+• Best practices
+
+Example:
+
+function fetchWeather() {
+ fetch(apiURL)
+}
+Explain:
+
+• Fetch API usage
+• HTTP request flow
+
+Debugging Agent
+Input:
+
+Error logs or stack trace.
+
+Example:
+
+TypeError: Cannot read property 'map'
+Output:
+
+Explain:
+
+• Why error occurs
+• How to fix it
+• Best practices
+
+API Integration Mentor
+User asks:
+
+How to integrate Stripe API?
+Agent explains:
+
+Step‑by‑step:
+
+• Backend flow
+• Frontend request
+• Authentication
+• Response handling
+
+Project Builder Agent
+User prompt:
+
+Help me build a weather app
+Agent guides:
+
+Step 1
+Create project
+
+Step 2
+Get API key
+
+Step 3
+Create fetch request
+
+Step 4
+Display data
+
+GitHub Repo Explainer
+User pastes repo link.
+
+Agent explains:
+
+• Folder structure
+• Key files
+• API routes
+• Architecture
+
+Example output:
+
+server.js → backend entry
+routes/auth.js → login APIs
+db.js → database connection
+🧠 EXTRA ADVANCED FEATURES
+Add 3 features that make this project unique.
+
+⭐ Feature 1 — Error Simulator
+Teach beginners real dev problems.
+
+Examples:
+
+• CORS errors
+• API rate limits
+• Authentication errors
+• Environment variable issues
+
+AI simulates the problem and explains solution.
+
+⭐ Feature 2 — Voice Coding Mentor
+Using RunAnywhere pipeline:
+
+Speech → STT
+Text → LLM reasoning
+Response → TTS
+User can speak:
+
+“Explain REST API.”
+
+AI answers with voice.
+
+⭐ Feature 3 — Architecture Visualizer
+User pastes project description.
+
+AI generates:
+
+• System architecture diagram
+• API flow
+• Data flow
+
+Render simple diagrams in UI.
+
+🎨 UNIQUE UI DESIGN
+Design a VS Code inspired developer interface.
+
+Layout:
+
+ ------------------------------------------------
+| DevMentor AI                                  |
+ ------------------------------------------------
+| Files | Code Editor | AI Mentor Chat          |
+|       |             |                         |
+| app.js|  code here  | Ask question            |
+| api.js|             |                         |
+|       |             |                         |
+ ------------------------------------------------
+Panels:
+
+Left → File explorer
+Center → Code editor
+Right → AI mentor chat
+
+🎨 UI FEATURES
+Use modern UI.
+
+Flutter libraries:
+
+• Material 3
+• Code editor widget
+• Markdown rendering
+
+Features:
+
+• Dark theme
+• AI typing animation
+• Code syntax highlighting
+• Chat bubbles
+
+📂 PROJECT STRUCTURE
+Generate clean architecture.
+
+devmentor_ai
+
+/lib
+  /core
+    ai_service.dart
+    runanywhere_manager.dart
+
+  /agents
+    code_explainer_agent.dart
+    debugging_agent.dart
+    api_mentor_agent.dart
+    project_builder_agent.dart
+    repo_explainer_agent.dart
+
+  /screens
+    home_screen.dart
+    editor_screen.dart
+    voice_screen.dart
+
+  /widgets
+    chat_panel.dart
+    code_editor.dart
+    file_explorer.dart
+
+  main.dart
+⚙️ RUNANYWHERE INTEGRATION
+Initialize SDK:
+
+await RunAnywhere.initialize();
+await LlamaCpp.register();
+Register model:
+
+SmolLM2 360M
+Download if missing.
+
+Load model into memory.
+
+⚡ PERFORMANCE OPTIMIZATION
+Follow RunAnywhere best practices.
+
+• Stream responses
+• Preload models
+• Use smallest model possible
+• Unload unused models
+
+📊 DEMO FLOW (FOR JUDGES)
+Demo scenario:
+
+A beginner building their first app.
+
+Step 1
+
+User asks:
+
+How do I integrate weather API?
+AI explains.
+
+Step 2
+
+User writes code → error appears.
+
+CORS error
+AI explains fix.
+
+Step 3
+
+User pastes GitHub repo.
+
+AI explains architecture.
+
+Step 4
+
+User asks voice question.
+
+AI responds via speech.
+
+Final message:
+
+“DevMentor AI is a private offline coding mentor that helps developers learn real software engineering.”
+
+🏆 HACKATHON IMPACT
+This project demonstrates:
+
+• On-device AI
+• Developer education
+• Offline AI agents
+• Privacy-first architecture
+
+🎯 GOAL
+Generate:
+
+• Full Flutter app structure
+• RunAnywhere integration
+• AI agent system
+• UI components
+• Core logic
+
+Focus on clarity, maintainability, and hackathon‑ready implementation.
+
+END OF PROMPT

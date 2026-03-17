@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "DevMentor AI"
+version = "1.0.0"
+id = "artifacts/devmentor"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+localPort = 20241
+name = "expo"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/devmentor run dev"
+
+[services.env]
+PORT = "20241"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/devmentor", "run", "build"]
+run = ["pnpm", "--filter", "@workspace/devmentor", "run", "serve"]
