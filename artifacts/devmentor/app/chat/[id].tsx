@@ -107,8 +107,10 @@ export default function ChatScreen() {
             flatListRef.current?.scrollToEnd({ animated: false });
           }
         );
-      } catch {
-        fullResponse = "I encountered an error. Please try again.";
+      } catch (err) {
+        console.error("Chat error:", err);
+        fullResponse =
+          "## Connection Error\n\nCould not reach the AI mentor. Please check your internet connection and try again.\n\n**Tip:** Make sure the app server is running if you're testing locally.";
       }
 
       setStreamingContent("");
